@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Logs
+logs/
+*.log
+
+# Test and cache files
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+data/
+logs/
+reports/
+PythonFundamentals/
