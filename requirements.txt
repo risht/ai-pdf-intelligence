@@ -4,3 +4,5 @@ pymupdf
 pytesseract
 pytest
 pydantic-settings
+sentence-transformers
+chromadb
