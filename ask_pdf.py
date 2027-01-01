@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pymupdf
 
+from app.chat.chat_session import ChatSession
 from app.rag.embedder import Embedder
 from app.rag.llm_client import OllamaClient
 from app.rag.rag_pipeline import RAGPipeline
@@ -34,15 +35,18 @@ def create_sample():
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else create_sample()
 
-    pipeline = RAGPipeline(VectorStore(Embedder()), OllamaClient())
+    llm = OllamaClient()
+    pipeline = RAGPipeline(VectorStore(Embedder()), llm)
     print(f"Added {pipeline.add_document(path)} chunks from {path}")
+    chat = ChatSession(pipeline, llm)
 
     while question := input("\nQuestion (press Enter to stop): ").strip():
-        answer = pipeline.ask(question)
+        answer = chat.ask(question)
+        if chat.searched_for != question:
+            print(f"  Searched for: {chat.searched_for}")
         print("\n" + answer.text)
         for source in answer.sources:
             print(f"  Source: {source.source}, page {source.page_number}")
-
 
 if __name__ == "__main__":
     main()
