@@ -67,3 +67,12 @@ def test_clear_removes_history(pipeline, llm):
     chat.ask("And the maximum?")
 
     llm.generate.assert_not_called()
+
+def test_message_with_file_name_is_never_rewritten(pipeline, llm):
+    chat = ChatSession(pipeline, llm)
+    chat.ask("What is the maximum bet?")
+
+    chat.ask("Check good_invoice.PDF")
+
+    pipeline.ask.assert_called_with("Check good_invoice.PDF")
+    llm.generate.assert_not_called()

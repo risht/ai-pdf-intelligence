@@ -18,17 +18,42 @@ class OllamaClient:
         self.timeout = timeout
 
     def generate(self, prompt: str) -> str:
+        """Return the model's text answer."""
+        message = self._chat([{"role": "user", "content": prompt}])
+        return message["content"].strip()
+
+    def choose_tool(
+        self, question: str, instructions: str, tools: list[dict]
+    ) -> tuple[str | None, dict]:
+        """Return the tool the model chose and its arguments."""
+        message = self._chat(
+            [
+                {"role": "system", "content": instructions},
+                {"role": "user", "content": question},
+            ],
+            tools=tools,
+        )
+        calls = message.get("tool_calls") or []
+        if not calls:
+            return None, {}
+
+        function = calls[0]["function"]
+        return function["name"], function.get("arguments") or {}
+
+    def _chat(self, messages: list[dict], tools: list[dict] | None = None) -> dict:
+        body = {
+            "model": self.model,
+            "messages": messages,
+            "stream": False,
+            "think": False,
+            "options": {"temperature": 0},
+        }
+        if tools:
+            body["tools"] = tools
+
         try:
             response = requests.post(
-                f"{self.base_url}/api/chat",
-                json={
-                    "model": self.model,
-                    "messages": [{"role": "user", "content": prompt}],
-                    "stream": False,
-                    "think": False,
-                    "options": {"temperature": 0},
-                },
-                timeout=self.timeout,
+                f"{self.base_url}/api/chat", json=body, timeout=self.timeout
             )
         except requests.ConnectionError as error:
             raise LLMError("Ollama is not running") from error
@@ -40,4 +65,4 @@ class OllamaClient:
         if not response.ok:
             raise LLMError(f"Ollama returned an error: {response.text}")
 
-        return response.json()["message"]["content"].strip()
+        return response.json()["message"]
