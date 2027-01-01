@@ -8,3 +8,9 @@ sentence-transformers
 chromadb
 requests
 langgraph
+pytest-html
+fastapi
+uvicorn
+python-multipart
+httpx
+streamlit
