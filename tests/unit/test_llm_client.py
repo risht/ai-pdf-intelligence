@@ -46,3 +46,13 @@ def test_error_responses_give_clear_errors(status, message):
     with patch(POST, return_value=response):
         with pytest.raises(LLMError, match=message):
             OllamaClient().generate("Hello")
+
+
+def test_schema_is_sent_to_the_model():
+    response = MagicMock(status_code=200, ok=True)
+    response.json.return_value = {"message": {"content": "{}"}}
+
+    with patch(POST, return_value=response) as post:
+        OllamaClient().generate("Hello", schema={"type": "object"})
+
+    assert post.call_args.kwargs["json"]["format"] == {"type": "object"}

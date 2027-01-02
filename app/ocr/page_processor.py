@@ -1,5 +1,6 @@
 from app.ingestion.page_classifier import PageClassifier
 from app.ocr.ocr_engine import OCREngine
+from app.security.hidden_text import get_visible_text
 
 
 class PageProcessor:
@@ -14,7 +15,7 @@ class PageProcessor:
         if page_type in ("scanned", "mixed"):
             text = self.ocr_engine.extract_text(page)
         elif page_type == "digital":
-            text = page.get_text("text").strip()
+            text = get_visible_text(page)
         else:
             text = ""
 

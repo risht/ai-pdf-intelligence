@@ -25,3 +25,6 @@ data/
 logs/
 reports/
 PythonFundamentals/
+
+.venv-eval/
+.deepeval/

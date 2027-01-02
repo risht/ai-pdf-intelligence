@@ -17,9 +17,9 @@ class OllamaClient:
         self.base_url = base_url
         self.timeout = timeout
 
-    def generate(self, prompt: str) -> str:
-        """Return the model's text answer."""
-        message = self._chat([{"role": "user", "content": prompt}])
+    def generate(self, prompt: str, schema: dict | None = None) -> str:
+        """Return the model's text answer, or JSON if a schema is given."""
+        message = self._chat([{"role": "user", "content": prompt}], schema=schema)
         return message["content"].strip()
 
     def choose_tool(
@@ -40,7 +40,12 @@ class OllamaClient:
         function = calls[0]["function"]
         return function["name"], function.get("arguments") or {}
 
-    def _chat(self, messages: list[dict], tools: list[dict] | None = None) -> dict:
+    def _chat(
+        self,
+        messages: list[dict],
+        tools: list[dict] | None = None,
+        schema: dict | None = None,
+    ) -> dict:
         body = {
             "model": self.model,
             "messages": messages,
@@ -50,6 +55,8 @@ class OllamaClient:
         }
         if tools:
             body["tools"] = tools
+        if schema:
+            body["format"] = schema
 
         try:
             response = requests.post(

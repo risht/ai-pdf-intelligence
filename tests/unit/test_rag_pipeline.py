@@ -80,3 +80,9 @@ def test_blank_pdf_raises_error(tmp_path):
 
     with pytest.raises(ValueError, match="No text was found"):
         make_pipeline().add_document(str(path))
+
+
+def test_answer_keeps_all_text_the_model_saw():
+    answer = make_pipeline().ask("What is the total?")
+
+    assert answer.context == ["The total is 8450", "The vendor is ABC Traders"]
